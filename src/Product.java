@@ -47,21 +47,13 @@ public class Product {
         this.name = name;
     }
 
-    public void increaseQuantity(int amount){
-        if(amount > 0){
-            quantity = quantity + amount;
-        }
-        else{
-            System.out.println("invalid quantity amount!");
-        }
+    public synchronized void increaseQuantity(int amount) {
+        if(amount > 0) quantity += amount;
+        else System.out.println("Invalid quantity amount!");
     }
 
-    public void decreaseQuantity(int amount){
-        if(amount > 0 && amount <= quantity){
-            quantity = quantity - amount;
-        }
-        else{
-            System.out.println("invalid quantity or insufficient  stock!");
-        }
+    public synchronized void decreaseQuantity(int amount) {
+        if(amount > 0 && amount <= quantity) quantity -= amount;
+        else System.out.println("Invalid quantity or insufficient stock!");
     }
 }

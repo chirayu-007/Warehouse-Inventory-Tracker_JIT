@@ -1,7 +1,5 @@
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.io.*;
+import java.util.*;
 
 public class Warehouse {
 
@@ -12,7 +10,7 @@ public class Warehouse {
         observers.add(observer);
     }
 
-    public void addProduct(Product product){
+    public synchronized  void addProduct(Product product){
         if(products.containsKey(product.getId())){
             System.out.println("this product ID already exists!");
         } else{
@@ -21,21 +19,21 @@ public class Warehouse {
         }
     }
 
-    public void receiveShipment(int productId, int amount){
+    public synchronized  void receiveShipment(int productId, int amount){
         Product product = products.get(productId);
         if(product != null){
             product.increaseQuantity(amount);
-            System.out.println(amount + " units added for" + product.getName());
+            System.out.println("\n"+amount + " units added for" + product.getName());
         } else{
             System.out.println("invalid product ID!");
         }
     }
 
-    public void fulFillOrders(int productId, int amount){
+    public synchronized  void fulFillOrders(int productId, int amount){
         Product product = products.get(productId);
         if(product != null){
             product.decreaseQuantity(amount);
-            System.out.println("your order with " + amount + " units is placed for " + product.getName());
+            System.out.println("\nyour order with " + amount + " units is placed for " + product.getName());
             checkQuantity(product);
         }else{
             System.out.println("invalid product ID!");
@@ -57,14 +55,19 @@ public class Warehouse {
     public void showInventory(){
         System.out.println("\n------------------Current Inventory------------------");
         if(products.isEmpty()){
-            System.out.println("your  Inventory is empty");
-        }else {
-            for (Product p : products.values()) {
-                System.out.println("product ID :" + p.getId());
-                System.out.println("product name :" + p.getName());
-                System.out.println("product Quantity :" + p.getQuantity());
+            System.out.println("Inventory is empty");
+        } else {
+            for(Product p : products.values()){
+                System.out.println("Product ID: " + p.getId());
+                System.out.println("Product Name: " + p.getName());
+                System.out.println("Quantity: " + p.getQuantity());
+                System.out.println("Reorder Threshold: " + p.getReorderThreshold());
+                System.out.println("----------------------");
             }
-            System.out.println("----------------------\n");
         }
+    }
+
+    public Collection<Product> getProducts(){
+        return products.values();
     }
 }
