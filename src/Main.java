@@ -4,13 +4,13 @@ import java.util.concurrent.Executors;
 
 public class Main {
 
-    private static final String FILENAME = "C:\\Users\\Hp\\Downloads\\spring-boot-projects\\inventory_data.txt";
+    private static final String BASE_PATH = "C:\\Users\\Hp\\Downloads\\spring-boot-projects\\warehouses";
 
     public static void main(String[] args){
         Scanner sc = new Scanner(System.in);
         ExecutorService executor = Executors.newFixedThreadPool(5);
 
-        FileManager fileManager = new FileManager(FILENAME);
+        FileManager fileManager = new FileManager(BASE_PATH);
         Map<String, Warehouse> warehouses = fileManager.loadWarehouses();
 
         Warehouse selectedWarehouse = null;
@@ -103,7 +103,10 @@ public class Main {
                     break;
 
                 case 7:
-                    fileManager.saveWarehouses(warehouses);
+                    for (Map.Entry<String, Warehouse> entry : warehouses.entrySet()) {
+                        fileManager.saveWarehouse(entry.getKey(), entry.getValue());
+                    }
+
                     executor.shutdown();
                     System.out.println("Exiting...");
                     sc.close();

@@ -28,6 +28,5 @@ public class InventoryUpdater implements Runnable {
             case FULFILL_ORDER -> warehouse.fulFillOrders(productId, quantity);
         }
 
-        fileManager.saveWarehouses(warehouses);
     }
 }
