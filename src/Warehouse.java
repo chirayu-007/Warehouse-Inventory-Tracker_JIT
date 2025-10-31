@@ -1,73 +1,72 @@
-import java.io.*;
 import java.util.*;
 
 public class Warehouse {
 
-    private Map<Integer, Product> products = new HashMap<>();
+    private Map<Integer, StockItem> inventory = new HashMap<>();
     private List<StockObserver> observers = new ArrayList<>();
 
-    public void addObserver(StockObserver observer){
+    public void addObserver(StockObserver observer) {
         observers.add(observer);
     }
 
-    public synchronized  void addProduct(Product product){
-        if(products.containsKey(product.getId())){
-            System.out.println("this product ID already exists!");
-        } else{
-            products.put(product.getId(), product);
-            System.out.println("product added to stock");
+    public synchronized void addProduct(Product product, int quantity, int threshold) {
+        if (inventory.containsKey(product.getId())) {
+            System.out.println("This product ID already exists!");
+        } else {
+            inventory.put(product.getId(), new StockItem(product, quantity, threshold));
+            System.out.println("Product added to stock");
         }
     }
 
-    public synchronized  void receiveShipment(int productId, int amount){
-        Product product = products.get(productId);
-        if(product != null){
-            product.increaseQuantity(amount);
-            System.out.println("\n"+amount + " units added for" + product.getName());
-        } else{
-            System.out.println("invalid product ID!");
+    public synchronized void receiveShipment(int productId, int amount) {
+        StockItem item = inventory.get(productId);
+        if (item != null) {
+            item.increaseQuantity(amount);
+            System.out.println("\n" + amount + " units added for " + item.getProduct().getName());
+        } else {
+            System.out.println("Invalid product ID!");
         }
     }
 
-    public synchronized  void fulFillOrders(int productId, int amount){
-        Product product = products.get(productId);
-        if(product != null){
-            product.decreaseQuantity(amount);
-            System.out.println("\nyour order with " + amount + " units is placed for " + product.getName());
-            checkQuantity(product);
-        }else{
-            System.out.println("invalid product ID!");
+    public synchronized void fulFillOrders(int productId, int amount) {
+        StockItem item = inventory.get(productId);
+        if (item != null) {
+            item.decreaseQuantity(amount);
+            System.out.println("\nYour order with " + amount + " units is placed for " + item.getProduct().getName());
+            checkQuantity(item);
+        } else {
+            System.out.println("Invalid product ID!");
         }
     }
 
-    public void checkQuantity(Product product){
-        if(product.getQuantity() < product.getReorderThreshold()){
-            notifyObservers(product);
+    public void checkQuantity(StockItem item) {
+        if (item.getQuantity() < item.getReorderThreshold()) {
+            notifyObservers(item);
         }
     }
 
-    public  void  notifyObservers(Product product){
-        for(StockObserver obs : observers){
-            obs.onLowStock(product);
+    public void notifyObservers(StockItem item) {
+        for (StockObserver obs : observers) {
+            obs.onLowStock(item);
         }
     }
 
-    public void showInventory(){
+    public void showInventory() {
         System.out.println("\n------------------Current Inventory------------------");
-        if(products.isEmpty()){
+        if (inventory.isEmpty()) {
             System.out.println("Inventory is empty");
         } else {
-            for(Product p : products.values()){
-                System.out.println("Product ID: " + p.getId());
-                System.out.println("Product Name: " + p.getName());
-                System.out.println("Quantity: " + p.getQuantity());
-                System.out.println("Reorder Threshold: " + p.getReorderThreshold());
+            for (StockItem item : inventory.values()) {
+                System.out.println("Product ID: " + item.getProduct().getId());
+                System.out.println("Product Name: " + item.getProduct().getName());
+                System.out.println("Quantity: " + item.getQuantity());
+                System.out.println("Reorder Threshold: " + item.getReorderThreshold());
                 System.out.println("----------------------");
             }
         }
     }
 
-    public Collection<Product> getProducts(){
-        return products.values();
+    public Collection<StockItem> getItems() {
+        return inventory.values();
     }
 }

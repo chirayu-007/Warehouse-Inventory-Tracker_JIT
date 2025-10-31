@@ -1,6 +1,7 @@
 public class AlertService implements StockObserver {
     @Override
-    public void onLowStock(Product product) {
-        System.out.println("Restock Alert: Low stock for " + product.getName() + " - only " + product.getQuantity() + " left (threshold " + product.getReorderThreshold() + ")");
+    public void onLowStock(StockItem item) {
+        System.out.println("Restock Alert: Low stock for " + item.getProduct().getName() +
+                " - only " + item.getQuantity() + " left (threshold " + item.getReorderThreshold() + ")");
     }
 }

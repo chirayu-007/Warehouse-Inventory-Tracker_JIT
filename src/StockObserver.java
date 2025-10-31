@@ -1,4 +1,3 @@
 public interface StockObserver {
-
-    public void onLowStock(Product product);
+    void onLowStock(StockItem item);
 }

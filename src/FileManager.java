@@ -7,7 +7,6 @@ public class FileManager {
 
     public FileManager(String basePath) {
         this.basePath = basePath;
-
         File folder = new File(basePath);
         if (!folder.exists()) {
             folder.mkdirs();
@@ -22,7 +21,6 @@ public class FileManager {
     public Map<String, Warehouse> loadWarehouses() {
         Map<String, Warehouse> warehouses = new HashMap<>();
         File folder = new File(basePath);
-
         File[] files = folder.listFiles((dir, name) -> name.endsWith(".txt"));
         if (files == null) return warehouses;
 
@@ -41,8 +39,7 @@ public class FileManager {
                     String pname = parts[1];
                     int qty = Integer.parseInt(parts[2]);
                     int threshold = Integer.parseInt(parts[3]);
-
-                    warehouse.addProduct(new Product(id, pname, qty, threshold));
+                    warehouse.addProduct(new Product(id, pname), qty, threshold);
                 }
             } catch (IOException e) {
                 System.out.println("Error reading " + file.getName() + ": " + e.getMessage());
@@ -58,8 +55,9 @@ public class FileManager {
         File file = new File(getWarehouseFilePath(warehouseName));
 
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(file))) {
-            for (Product p : warehouse.getProducts()) {
-                writer.write(p.getId() + "," + p.getName() + "," + p.getQuantity() + "," + p.getReorderThreshold());
+            for (StockItem item : warehouse.getItems()) {
+                writer.write(item.getProduct().getId() + "," + item.getProduct().getName() + "," +
+                        item.getQuantity() + "," + item.getReorderThreshold());
                 writer.newLine();
             }
         } catch (IOException e) {

@@ -9,10 +9,10 @@ public class InventoryUpdater implements Runnable {
     private int quantity;
     private ActionType action;
     private FileManager fileManager;
-    private Map<String, Warehouse> warehouses; // all warehouses
+    private Map<String, Warehouse> warehouses;
 
     public InventoryUpdater(Warehouse warehouse, int productId, int quantity, ActionType action,
-                            FileManager fileManager, Map<String, Warehouse> warehouses){
+                            FileManager fileManager, Map<String, Warehouse> warehouses) {
         this.warehouse = warehouse;
         this.productId = productId;
         this.quantity = quantity;
@@ -23,10 +23,9 @@ public class InventoryUpdater implements Runnable {
 
     @Override
     public void run() {
-        switch(action){
+        switch (action) {
             case RECEIVE_SHIPMENT -> warehouse.receiveShipment(productId, quantity);
             case FULFILL_ORDER -> warehouse.fulFillOrders(productId, quantity);
         }
-
     }
 }
